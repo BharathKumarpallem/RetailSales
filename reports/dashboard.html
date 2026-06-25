@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retail Sales Data Analytics Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #090D1A 0%, #0B1021 50%, #0F172A 100%);
+        }
+        .glass-card {
+            background: rgba(19, 27, 46, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .glass-card-hover:hover {
+            border-color: rgba(99, 102, 241, 0.25);
+            box-shadow: 0 8px 32px 0 rgba(99, 102, 241, 0.15);
+            transform: translateY(-2px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366F1;
+        }
+        code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen pb-12">
+
+    <!-- Header Section -->
+    <header class="border-b border-white/5 bg-[#090D1A]/80 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-gradient-to-tr from-indigo-500 to-violet-500 rounded-xl shadow-lg shadow-indigo-500/20">
+                    <svg class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center">
+                        Retail Sales Analytics <span class="ml-2.5 px-2 py-0.5 text-xs font-semibold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 rounded-full">v1.0</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Automated Data Pipeline & BI Insights</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <!-- Data Quality KPI Badge -->
+                <div class="flex flex-col items-end">
+                    <span class="text-[10px] uppercase tracking-wider text-slate-400">Data Quality Score</span>
+                    <span class="text-sm font-semibold text-emerald-400 flex items-center">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+                        87.83% (Good)
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        
+        <!-- KPI Dashboard Grid -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 mb-8">
+            <!-- Revenue -->
+            <div class="glass-card rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Revenue</span>
+                    <h3 class="text-2xl font-bold text-white mt-1">$191,268.83</h3>
+                </div>
+                <div class="text-xs text-indigo-400 mt-4 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                    <span>Net transaction amount</span>
+                </div>
+            </div>
+            <!-- Transactions Count -->
+            <div class="glass-card rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Transactions</span>
+                    <h3 class="text-2xl font-bold text-white mt-1">1,905</h3>
+                </div>
+                <div class="text-xs text-indigo-400 mt-4 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <span>Cleaned transactions</span>
+                </div>
+            </div>
+            <!-- Average Order Value -->
+            <div class="glass-card rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Avg Order Value (AOV)</span>
+                    <h3 class="text-2xl font-bold text-white mt-1">$100.40</h3>
+                </div>
+                <div class="text-xs text-indigo-400 mt-4 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    <span>Basket average size</span>
+                </div>
+            </div>
+            <!-- Total Customers -->
+            <div class="glass-card rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Unique Customers</span>
+                    <h3 class="text-2xl font-bold text-white mt-1">100</h3>
+                </div>
+                <div class="text-xs text-indigo-400 mt-4 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <span>Distinct buyer catalog</span>
+                </div>
+            </div>
+            <!-- CLV -->
+            <div class="glass-card rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Avg Customer Revenue</span>
+                    <h3 class="text-2xl font-bold text-white mt-1">$1,912.69</h3>
+                </div>
+                <div class="text-xs text-indigo-400 mt-4 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>LTV contribution metric</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <div class="flex space-x-1 border-b border-slate-800 mb-8 overflow-x-auto pb-1">
+            <button onclick="switchTab('overview')" id="tab-overview" class="px-5 py-2.5 text-sm font-medium rounded-lg bg-indigo-600 text-white shadow-md transition-all">
+                Executive Overview
+            </button>
+            <button onclick="switchTab('sql-analysis')" id="tab-sql-analysis" class="px-5 py-2.5 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all">
+                SQL Analysis Tables
+            </button>
+            <button onclick="switchTab('data-quality')" id="tab-data-quality" class="px-5 py-2.5 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all">
+                Data Quality & Pipeline Log
+            </button>
+            <button onclick="switchTab('customer-rfm')" id="tab-customer-rfm" class="px-5 py-2.5 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all">
+                Customer RFM Segmenter
+            </button>
+        </div>
+
+        <!-- ---------------------------------------------------- -->
+        <!-- TAB 1: EXECUTIVE OVERVIEW -->
+        <!-- ---------------------------------------------------- -->
+        <div id="content-overview" class="space-y-8">
+            <!-- Charts Row 1 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Sales Trend -->
+                <div class="glass-card rounded-2xl p-6 lg:col-span-2">
+                    <h4 class="text-base font-bold text-white mb-4">Monthly Revenue Trend</h4>
+                    <div class="h-80 w-full relative">
+                        <canvas id="monthlySalesChart"></canvas>
+                    </div>
+                </div>
+                <!-- Category Share -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h4 class="text-base font-bold text-white mb-4">Sales by Product Category</h4>
+                    <div class="h-80 w-full relative flex items-center justify-center">
+                        <canvas id="categorySalesChart" style="max-height: 280px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Region performance -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h4 class="text-base font-bold text-white mb-4">Revenue by Store</h4>
+                    <div class="h-80 w-full relative">
+                        <canvas id="storePerformanceChart"></canvas>
+                    </div>
+                </div>
+                <!-- RFM segmentation distribution -->
+                <div class="glass-card rounded-2xl p-6">
+                    <h4 class="text-base font-bold text-white mb-4">Customer segments (RFM)</h4>
+                    <div class="h-80 w-full relative flex items-center justify-center">
+                        <canvas id="rfmSegmentsChart" style="max-height: 280px;"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cohort Heatmap Visual Grid -->
+            <div class="glass-card rounded-2xl p-6">
+                <h4 class="text-base font-bold text-white mb-2">Customer Cohort Retention Rate (%)</h4>
+                <p class="text-xs text-slate-400 mb-6">Percentage of active customers making repeat purchases in subsequent months after joining.</p>
+                <div class="overflow-x-auto">
+                    <div id="cohort-table-container" class="min-w-full">
+                        <!-- Filled in dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ---------------------------------------------------- -->
+        <!-- TAB 2: SQL ANALYSIS TABLES -->
+        <!-- ---------------------------------------------------- -->
+        <div id="content-sql-analysis" class="hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Top Products Table -->
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-base font-bold text-white">Top 5 Products by Revenue</h4>
+                        <span class="px-2 py-1 text-[10px] font-semibold font-mono text-cyan-400 bg-cyan-400/10 border border-cyan-400/20 rounded">SQL Query</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4 font-mono bg-slate-950 p-2.5 rounded border border-white/5 whitespace-pre-wrap">SELECT p.product_name, p.category, SUM(t.quantity), SUM(t.net_amount) ...</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs uppercase bg-[#141E33] text-slate-400 border-b border-[#212E4A]">
+                                <tr>
+                                    <th class="px-4 py-3">Product Name</th>
+                                    <th class="px-4 py-3">Category</th>
+                                    <th class="px-4 py-3 text-right">Qty Sold</th>
+                                    <th class="px-4 py-3 text-right">Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sql-products-tbody" class="divide-y divide-[#1B2947]">
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payment Methods Table -->
+                <div class="glass-card rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-base font-bold text-white">Payment Method Performance</h4>
+                        <span class="px-2 py-1 text-[10px] font-semibold font-mono text-cyan-400 bg-cyan-400/10 border border-cyan-400/20 rounded">SQL Query</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4 font-mono bg-slate-950 p-2.5 rounded border border-white/5 whitespace-pre-wrap">SELECT payment_method, COUNT(transaction_id), SUM(net_amount)...</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs uppercase bg-[#141E33] text-slate-400 border-b border-[#212E4A]">
+                                <tr>
+                                    <th class="px-4 py-3">Method</th>
+                                    <th class="px-4 py-3 text-right">Orders</th>
+                                    <th class="px-4 py-3 text-right">Revenue</th>
+                                    <th class="px-4 py-3 text-right">AOV</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sql-payments-tbody" class="divide-y divide-[#1B2947]">
+                                <!-- Dynamic -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MoM growth rates table -->
+            <div class="glass-card rounded-2xl p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h4 class="text-base font-bold text-white">Month-over-Month (MoM) Growth Rates</h4>
+                    <span class="px-2 py-1 text-[10px] font-semibold font-mono text-purple-400 bg-purple-400/10 border border-purple-400/20 rounded">Pandas Engine</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs uppercase bg-[#141E33] text-slate-400 border-b border-[#212E4A]">
+                            <tr>
+                                <th class="px-4 py-3">Month</th>
+                                <th class="px-4 py-3 text-right">Total Revenue</th>
+                                <th class="px-4 py-3 text-right">Revenue Growth</th>
+                                <th class="px-4 py-3 text-right">Total Orders</th>
+                                <th class="px-4 py-3 text-right">Orders Growth</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pandas-growth-tbody" class="divide-y divide-[#1B2947]">
+                            <!-- Dynamic -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ---------------------------------------------------- -->
+        <!-- TAB 3: DATA QUALITY AUDIT -->
+        <!-- ---------------------------------------------------- -->
+        <div id="content-data-quality" class="hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Overall DQ Card -->
+                <div class="glass-card rounded-2xl p-6 text-center">
+                    <h5 class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Cleanliness Status</h5>
+                    <div class="inline-flex items-center justify-center p-3 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-3xl font-bold mb-3">
+                        87.83%
+                    </div>
+                    <p class="text-base font-semibold text-white">Good</p>
+                    <p class="text-xs text-slate-400 mt-2">Data Quality Score evaluates structural issues against total raw orders.</p>
+                </div>
+                <!-- Anomaly Volume -->
+                <div class="glass-card rounded-2xl p-6 text-center">
+                    <h5 class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Anomalies Repaired</h5>
+                    <div class="inline-flex items-center justify-center p-3 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-3xl font-bold mb-3">
+                        253
+                    </div>
+                    <p class="text-base font-semibold text-white">Issues Fixed</p>
+                    <p class="text-xs text-slate-400 mt-2">Encompasses null-imputations, text formatting, casing, duplicates, and orphan records.</p>
+                </div>
+                <!-- Data Pipeline Config -->
+                <div class="glass-card rounded-2xl p-6 text-center">
+                    <h5 class="text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">Validation Rules</h5>
+                    <div class="inline-flex items-center justify-center p-3 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 text-3xl font-bold mb-3">
+                        8
+                    </div>
+                    <p class="text-base font-semibold text-white">Active Filters</p>
+                    <p class="text-xs text-slate-400 mt-2">Standardizes fields, dedupes, enforces dates, bounds quantities, fills prices, checks keys.</p>
+                </div>
+            </div>
+
+            <!-- DQ Detail Rows -->
+            <div class="glass-card rounded-2xl p-6">
+                <h4 class="text-base font-bold text-white mb-6">Cleaning Log Breakdown</h4>
+                <div class="space-y-6" id="dq-breakdown-container">
+                    <!-- Dynamic details -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ---------------------------------------------------- -->
+        <!-- TAB 4: CUSTOMER RFM -->
+        <!-- ---------------------------------------------------- -->
+        <div id="content-customer-rfm" class="hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-3 sm:space-y-0">
+                    <div>
+                        <h4 class="text-base font-bold text-white">Customer RFM Segment Explorer</h4>
+                        <p class="text-xs text-slate-400">Filtered list of top 200 customers sorted by overall monetary spend, complete with RFM quintiles.</p>
+                    </div>
+                    <input type="text" id="rfm-search" onkeyup="searchRfmTable()" placeholder="Search customer, email or segment..." class="px-4 py-2 text-sm bg-slate-900 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-indigo-500 w-full sm:w-80">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs uppercase bg-[#141E33] text-slate-400 border-b border-[#212E4A]">
+                            <tr>
+                                <th class="px-4 py-3">Customer ID</th>
+                                <th class="px-4 py-3">Name</th>
+                                <th class="px-4 py-3">Email</th>
+                                <th class="px-4 py-3 text-right">Recency (Days)</th>
+                                <th class="px-4 py-3 text-right">Frequency (Orders)</th>
+                                <th class="px-4 py-3 text-right">Monetary Spend</th>
+                                <th class="px-4 py-3 text-center">R-F-M Scores</th>
+                                <th class="px-4 py-3 text-center">Segment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rfm-tbody" class="divide-y divide-[#1B2947]">
+                            <!-- Dynamic -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Embedded Scripts for Client Side Interactivity -->
+    <script>
+        // Data injected from Python pipeline execution
+        const monthlySales = [{"month":"2025-01","transactions_count":149,"monthly_revenue":14302.02},{"month":"2025-02","transactions_count":168,"monthly_revenue":15126.64},{"month":"2025-03","transactions_count":162,"monthly_revenue":14681.91},{"month":"2025-04","transactions_count":160,"monthly_revenue":17079.7},{"month":"2025-05","transactions_count":176,"monthly_revenue":13353.83},{"month":"2025-06","transactions_count":163,"monthly_revenue":21944.37},{"month":"2025-07","transactions_count":155,"monthly_revenue":14924.77},{"month":"2025-08","transactions_count":147,"monthly_revenue":15807.32},{"month":"2025-09","transactions_count":130,"monthly_revenue":15028.01},{"month":"2025-10","transactions_count":163,"monthly_revenue":13403.07},{"month":"2025-11","transactions_count":176,"monthly_revenue":16548.34},{"month":"2025-12","transactions_count":156,"monthly_revenue":19068.85}];
+        const topProducts = [{"product_name":"Standing Desk","category":"Furniture","units_sold":145,"total_revenue":54782.7},{"product_name":"Ergonomic Office Chair","category":"Furniture","units_sold":151,"total_revenue":35171.25},{"product_name":"Noise-Canceling Headphones","category":"Electronics","units_sold":143,"total_revenue":20002.5},{"product_name":"Mobile Filing Cabinet","category":"Furniture","units_sold":150,"total_revenue":13817.75},{"product_name":"Dual Monitor Stand","category":"Furniture","units_sold":157,"total_revenue":9405.5}];
+        const regionPerformance = [{"state":"TX","city":"Houston","store_name":"Eastside Outlet","transactions":407,"store_revenue":40817.33},{"state":"NY","city":"New York","store_name":"Downtown Metro","transactions":389,"store_revenue":40648.89},{"state":"CA","city":"Los Angeles","store_name":"Uptown Plaza","transactions":354,"store_revenue":39913.22},{"state":"IL","city":"Chicago","store_name":"Westside Mall","transactions":375,"store_revenue":36762.42},{"state":"WA","city":"Seattle","store_name":"Northside Hub","transactions":380,"store_revenue":33126.97}];
+        const paymentMethods = [{"payment_method":"Cash","transactions_count":391,"revenue":40750.34,"avg_order_value":104.22},{"payment_method":"Debit Card","transactions_count":380,"revenue":40393.45,"avg_order_value":106.3},{"payment_method":"Credit Card","transactions_count":372,"revenue":38030.19,"avg_order_value":102.23},{"payment_method":"PayPal","transactions_count":383,"revenue":36141.24,"avg_order_value":94.36},{"payment_method":"Mobile Wallet","transactions_count":378,"revenue":35888.61,"avg_order_value":94.94},{"payment_method":"Unknown","transactions_count":1,"revenue":65.0,"avg_order_value":65.0}];
+        const rfmTable = [{"customer_id":"CST_0031","recency":9,"frequency":30,"monetary":4394.05,"R_score":4,"F_score":5,"M_score":5,"RFM_Segment":"Champions","customer_name":"Barbara Rodriguez","email":"barbara.rodriguez@example.com"},{"customer_id":"CST_0049","recency":8,"frequency":20,"monetary":3875.67,"R_score":4,"F_score":3,"M_score":5,"RFM_Segment":"Champions","customer_name":"Patricia Smith","email":"patricia.smith@example.com"},{"customer_id":"CST_0062","recency":6,"frequency":21,"monetary":3803.27,"R_score":4,"F_score":4,"M_score":5,"RFM_Segment":"Champions","customer_name":"David Davis","email":"david.davis@example.com"},{"customer_id":"CST_0028","recency":6,"frequency":19,"monetary":3772.89,"R_score":4,"F_score":2,"M_score":5,"RFM_Segment":"Loyal Customers","customer_name":"Elizabeth Lopez","email":"elizabeth.lopez@example.com"},{"customer_id":"CST_0063","recency":23,"frequency":23,"monetary":3628.1,"R_score":2,"F_score":5,"M_score":5,"RFM_Segment":"Can't Lose Them","customer_name":"Barbara Martinez","email":"barbara.martinez@example.com"},{"customer_id":"CST_0080","recency":15,"frequency":22,"monetary":3490.1,"R_score":2,"F_score":4,"M_score":5,"RFM_Segment":"Can't Lose Them","customer_name":"James Martinez","email":"james.martinez@example.com"},{"customer_id":"CST_0039","recency":29,"frequency":23,"monetary":3237.55,"R_score":1,"F_score":5,"M_score":5,"RFM_Segment":"Can't Lose Them","customer_name":"David Rodriguez","email":"david.rodriguez@example.com"},{"customer_id":"CST_0033","recency":11,"frequency":18,"monetary":3092.0,"R_score":3,"F_score":2,"M_score":5,"RFM_Segment":"Loyal Customers","customer_name":"Jennifer Brown","email":"jennifer.brown@example.com"},{"customer_id":"CST_0009","recency":29,"frequency":21,"monetary":3038.22,"R_score":1,"F_score":4,"M_score":5,"RFM_Segment":"Can't Lose Them","customer_name":"Jennifer Jones","email":"jennifer.jones@example.com"},{"customer_id":"CST_0083","recency":26,"frequency":20,"monetary":3027.67,"R_score":2,"F_score":3,"M_score":5,"RFM_Segment":"Can't Lose Them","customer_name":"James Rodriguez","email":"james.rodriguez@example.com"},{"customer_id":"CST_0014","recency":6,"frequency":13,"monetary":3020.86,"R_score":4,"F_score":1,"M_score":5,"RFM_Segment":"Loyal Customers","customer_name":"Michael Johnson","email":"michael.johnson@example.com"},{"customer_id":"CST_0098","recency":28,"frequency":20,"monetary":3019.34,"R_score":2,"F_score":3,"M_score":5,"RFM_Segment":"Can't Lose Them","customer_name":"David Rodriguez","email":"david.rodriguez@example.com"},{"customer_id":"CST_0035","recency":31,"frequency":21,"monetary":2956.4,"R_score":1,"F_score":4,"M_score":5,"RFM_Segment":"Can't Lose Them","customer_name":"John Hernandez","email":"john.hernandez@example.com"},{"customer_id":"CST_0032","recency":6,"frequency":23,"monetary":2938.45,"R_score":4,"F_score":5,"M_score":5,"RFM_Segment":"Champions","customer_name":"Barbara Martinez","email":"barbara.martinez@example.com"},{"customer_id":"CST_0068","recency":18,"frequency":15,"monetary":2932.1,"R_score":2,"F_score":1,"M_score":5,"RFM_Segment":"Need Attention","customer_name":"James Miller","email":"james.miller@example.com"},{"customer_id":"CST_0047","recency":1,"frequency":20,"monetary":2900.7,"R_score":5,"F_score":3,"M_score":5,"RFM_Segment":"Champions","customer_name":"Elizabeth Garcia","email":"elizabeth.garcia@example.com"},{"customer_id":"CST_0096","recency":14,"frequency":23,"monetary":2838.78,"R_score":3,"F_score":5,"M_score":5,"RFM_Segment":"Loyal Customers","customer_name":"Linda Rodriguez","email":"linda.rodriguez@example.com"},{"customer_id":"CST_0066","recency":28,"frequency":25,"monetary":2650.2,"R_score":2,"F_score":5,"M_score":5,"RFM_Segment":"Can't Lose Them","customer_name":"Jennifer Miller","email":"jennifer.miller@example.com"},{"customer_id":"CST_0081","recency":55,"frequency":19,"monetary":2560.1,"R_score":1,"F_score":2,"M_score":5,"RFM_Segment":"Need Attention","customer_name":"Barbara Garcia","email":"barbara.garcia@example.com"},{"customer_id":"CST_0007","recency":11,"frequency":25,"monetary":2518.18,"R_score":3,"F_score":5,"M_score":5,"RFM_Segment":"Loyal Customers","customer_name":"Patricia Davis","email":"patricia.davis@example.com"},{"customer_id":"CST_0061","recency":2,"frequency":17,"monetary":2486.2,"R_score":5,"F_score":2,"M_score":4,"RFM_Segment":"Loyal Customers","customer_name":"Mary Rodriguez","email":"mary.rodriguez@example.com"},{"customer_id":"CST_0085","recency":3,"frequency":13,"monetary":2440.05,"R_score":5,"F_score":1,"M_score":4,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Michael Johnson","email":"michael.johnson@example.com"},{"customer_id":"CST_0004","recency":2,"frequency":21,"monetary":2439.55,"R_score":5,"F_score":4,"M_score":4,"RFM_Segment":"Champions","customer_name":"Elizabeth Miller","email":"elizabeth.miller@example.com"},{"customer_id":"CST_0041","recency":20,"frequency":25,"monetary":2437.59,"R_score":2,"F_score":5,"M_score":4,"RFM_Segment":"Can't Lose Them","customer_name":"Michael Williams","email":"michael.williams@example.com"},{"customer_id":"CST_0071","recency":13,"frequency":20,"monetary":2428.0,"R_score":3,"F_score":3,"M_score":4,"RFM_Segment":"Loyal Customers","customer_name":"John Jones","email":"john.jones@example.com"},{"customer_id":"CST_0052","recency":77,"frequency":21,"monetary":2382.0,"R_score":1,"F_score":4,"M_score":4,"RFM_Segment":"Can't Lose Them","customer_name":"William Williams","email":"william.williams@example.com"},{"customer_id":"CST_0074","recency":22,"frequency":21,"monetary":2310.01,"R_score":2,"F_score":4,"M_score":4,"RFM_Segment":"Can't Lose Them","customer_name":"Mary Brown","email":"mary.brown@example.com"},{"customer_id":"CST_0027","recency":48,"frequency":22,"monetary":2256.6,"R_score":1,"F_score":4,"M_score":4,"RFM_Segment":"Can't Lose Them","customer_name":"Michael Jones","email":"michael.jones@example.com"},{"customer_id":"CST_0058","recency":5,"frequency":20,"monetary":2240.65,"R_score":4,"F_score":3,"M_score":4,"RFM_Segment":"Loyal Customers","customer_name":"Elizabeth Brown","email":"elizabeth.brown@example.com"},{"customer_id":"CST_0044","recency":56,"frequency":19,"monetary":2216.66,"R_score":1,"F_score":2,"M_score":4,"RFM_Segment":"Need Attention","customer_name":"David Rodriguez","email":"david.rodriguez@example.com"},{"customer_id":"CST_0093","recency":5,"frequency":21,"monetary":2204.55,"R_score":4,"F_score":4,"M_score":4,"RFM_Segment":"Champions","customer_name":"William Brown","email":"william.brown@example.com"},{"customer_id":"CST_0022","recency":3,"frequency":24,"monetary":2184.54,"R_score":5,"F_score":5,"M_score":4,"RFM_Segment":"Champions","customer_name":"Elizabeth Hernandez","email":"elizabeth.hernandez@example.com"},{"customer_id":"CST_0056","recency":14,"frequency":29,"monetary":2182.85,"R_score":3,"F_score":5,"M_score":4,"RFM_Segment":"Loyal Customers","customer_name":"Patricia Brown","email":"patricia.brown@example.com"},{"customer_id":"CST_0043","recency":2,"frequency":24,"monetary":2171.6,"R_score":5,"F_score":5,"M_score":4,"RFM_Segment":"Champions","customer_name":"William Johnson","email":"william.johnson@example.com"},{"customer_id":"CST_0034","recency":53,"frequency":20,"monetary":2160.35,"R_score":1,"F_score":3,"M_score":4,"RFM_Segment":"Need Attention","customer_name":"Mary Smith","email":"mary.smith@example.com"},{"customer_id":"CST_0086","recency":3,"frequency":23,"monetary":2138.1,"R_score":5,"F_score":5,"M_score":4,"RFM_Segment":"Champions","customer_name":"Elizabeth Martinez","email":"elizabeth.martinez@example.com"},{"customer_id":"CST_0010","recency":14,"frequency":18,"monetary":2121.63,"R_score":3,"F_score":2,"M_score":4,"RFM_Segment":"Loyal Customers","customer_name":"Jennifer Johnson","email":"jennifer.johnson@example.com"},{"customer_id":"CST_0069","recency":11,"frequency":22,"monetary":2113.32,"R_score":3,"F_score":4,"M_score":4,"RFM_Segment":"Loyal Customers","customer_name":"Mary Brown","email":"mary.brown@example.com"},{"customer_id":"CST_0005","recency":13,"frequency":18,"monetary":2109.79,"R_score":3,"F_score":2,"M_score":4,"RFM_Segment":"Loyal Customers","customer_name":"Mary Brown","email":"mary.brown@example.com"},{"customer_id":"CST_0095","recency":19,"frequency":17,"monetary":2051.05,"R_score":2,"F_score":2,"M_score":4,"RFM_Segment":"Need Attention","customer_name":"Patricia Garcia","email":"patricia.garcia@example.com"},{"customer_id":"CST_0045","recency":9,"frequency":23,"monetary":2000.42,"R_score":4,"F_score":5,"M_score":3,"RFM_Segment":"Champions","customer_name":"John Garcia","email":"john.garcia@example.com"},{"customer_id":"CST_0055","recency":1,"frequency":16,"monetary":1967.25,"R_score":5,"F_score":2,"M_score":3,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Linda Rodriguez","email":"linda.rodriguez@example.com"},{"customer_id":"CST_0002","recency":21,"frequency":25,"monetary":1958.37,"R_score":2,"F_score":5,"M_score":3,"RFM_Segment":"Can't Lose Them","customer_name":"Patricia Brown","email":"patricia.brown@example.com"},{"customer_id":"CST_0036","recency":4,"frequency":22,"monetary":1943.6,"R_score":5,"F_score":4,"M_score":3,"RFM_Segment":"Loyal Customers","customer_name":"Elizabeth Johnson","email":"elizabeth.johnson@example.com"},{"customer_id":"CST_0067","recency":28,"frequency":19,"monetary":1942.01,"R_score":2,"F_score":2,"M_score":3,"RFM_Segment":"Need Attention","customer_name":"Barbara Smith","email":"barbara.smith@example.com"},{"customer_id":"CST_0023","recency":14,"frequency":21,"monetary":1936.55,"R_score":3,"F_score":4,"M_score":3,"RFM_Segment":"Loyal Customers","customer_name":"John Davis","email":"john.davis@example.com"},{"customer_id":"CST_0008","recency":5,"frequency":20,"monetary":1915.45,"R_score":4,"F_score":3,"M_score":3,"RFM_Segment":"Loyal Customers","customer_name":"James Williams","email":"james.williams@example.com"},{"customer_id":"CST_0048","recency":33,"frequency":24,"monetary":1911.26,"R_score":1,"F_score":5,"M_score":3,"RFM_Segment":"Can't Lose Them","customer_name":"Mary Garcia","email":"mary.garcia@example.com"},{"customer_id":"CST_0037","recency":5,"frequency":22,"monetary":1874.1,"R_score":4,"F_score":4,"M_score":3,"RFM_Segment":"Loyal Customers","customer_name":"Elizabeth Davis","email":"elizabeth.davis@example.com"},{"customer_id":"CST_0100","recency":40,"frequency":15,"monetary":1864.29,"R_score":1,"F_score":1,"M_score":3,"RFM_Segment":"Lost \/ Hibernating","customer_name":"Barbara Rodriguez","email":"barbara.rodriguez@example.com"},{"customer_id":"CST_0003","recency":13,"frequency":20,"monetary":1757.32,"R_score":3,"F_score":3,"M_score":3,"RFM_Segment":"Loyal Customers","customer_name":"David Lopez","email":"david.lopez@example.com"},{"customer_id":"CST_0057","recency":9,"frequency":19,"monetary":1756.05,"R_score":4,"F_score":2,"M_score":3,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"James Martinez","email":"james.martinez@example.com"},{"customer_id":"CST_0079","recency":3,"frequency":22,"monetary":1746.35,"R_score":5,"F_score":4,"M_score":3,"RFM_Segment":"Loyal Customers","customer_name":"John Brown","email":"john.brown@example.com"},{"customer_id":"CST_0070","recency":4,"frequency":25,"monetary":1676.39,"R_score":5,"F_score":5,"M_score":3,"RFM_Segment":"Champions","customer_name":"William Davis","email":"william.davis@example.com"},{"customer_id":"CST_0078","recency":2,"frequency":22,"monetary":1668.2,"R_score":5,"F_score":4,"M_score":3,"RFM_Segment":"Loyal Customers","customer_name":"Robert Miller","email":"robert.miller@example.com"},{"customer_id":"CST_0097","recency":7,"frequency":22,"monetary":1661.1,"R_score":4,"F_score":4,"M_score":3,"RFM_Segment":"Loyal Customers","customer_name":"Elizabeth Hernandez","email":"elizabeth.hernandez@example.com"},{"customer_id":"CST_0001","recency":26,"frequency":15,"monetary":1655.35,"R_score":2,"F_score":1,"M_score":3,"RFM_Segment":"Lost \/ Hibernating","customer_name":"David Johnson","email":"david.johnson@example.com"},{"customer_id":"CST_0082","recency":8,"frequency":15,"monetary":1612.6,"R_score":4,"F_score":1,"M_score":3,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Elizabeth Davis","email":"elizabeth.davis@example.com"},{"customer_id":"CST_0020","recency":34,"frequency":20,"monetary":1609.06,"R_score":1,"F_score":3,"M_score":3,"RFM_Segment":"Need Attention","customer_name":"John Garcia","email":"john.garcia@example.com"},{"customer_id":"CST_0088","recency":4,"frequency":18,"monetary":1605.85,"R_score":5,"F_score":2,"M_score":3,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Robert Brown","email":"robert.brown@example.com"},{"customer_id":"CST_0072","recency":59,"frequency":19,"monetary":1568.1,"R_score":1,"F_score":2,"M_score":2,"RFM_Segment":"Lost \/ Hibernating","customer_name":"Mary Davis","email":"mary.davis@example.com"},{"customer_id":"CST_0030","recency":5,"frequency":16,"monetary":1567.45,"R_score":4,"F_score":2,"M_score":2,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"John Jones","email":"john.jones@example.com"},{"customer_id":"CST_0060","recency":3,"frequency":17,"monetary":1547.9,"R_score":5,"F_score":2,"M_score":2,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Mary Smith","email":"mary.smith@example.com"},{"customer_id":"CST_0019","recency":14,"frequency":20,"monetary":1545.14,"R_score":3,"F_score":3,"M_score":2,"RFM_Segment":"Need Attention","customer_name":"Michael Jones","email":"michael.jones@example.com"},{"customer_id":"CST_0090","recency":11,"frequency":20,"monetary":1544.0,"R_score":3,"F_score":3,"M_score":2,"RFM_Segment":"Need Attention","customer_name":"David Hernandez","email":"david.hernandez@example.com"},{"customer_id":"CST_0040","recency":24,"frequency":17,"monetary":1505.0,"R_score":2,"F_score":2,"M_score":2,"RFM_Segment":"Lost \/ Hibernating","customer_name":"David Garcia","email":"david.garcia@example.com"},{"customer_id":"CST_0092","recency":4,"frequency":21,"monetary":1494.9,"R_score":5,"F_score":4,"M_score":2,"RFM_Segment":"Loyal Customers","customer_name":"Elizabeth Martinez","email":"elizabeth.martinez@example.com"},{"customer_id":"CST_0026","recency":19,"frequency":28,"monetary":1482.28,"R_score":2,"F_score":5,"M_score":2,"RFM_Segment":"Need Attention","customer_name":"Patricia Smith","email":"patricia.smith@example.com"},{"customer_id":"CST_0050","recency":1,"frequency":19,"monetary":1453.5,"R_score":5,"F_score":2,"M_score":2,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Mary Lopez","email":"mary.lopez@example.com"},{"customer_id":"CST_0024","recency":4,"frequency":20,"monetary":1436.9,"R_score":5,"F_score":3,"M_score":2,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"David Lopez","email":"david.lopez@example.com"},{"customer_id":"CST_0091","recency":30,"frequency":13,"monetary":1427.6,"R_score":1,"F_score":1,"M_score":2,"RFM_Segment":"Lost \/ Hibernating","customer_name":"Jennifer Johnson","email":"jennifer.johnson@example.com"},{"customer_id":"CST_0099","recency":22,"frequency":21,"monetary":1409.2,"R_score":2,"F_score":4,"M_score":2,"RFM_Segment":"Need Attention","customer_name":"John Jones","email":"john.jones@example.com"},{"customer_id":"CST_0089","recency":65,"frequency":17,"monetary":1389.9,"R_score":1,"F_score":2,"M_score":2,"RFM_Segment":"Lost \/ Hibernating","customer_name":"Patricia Jones","email":"patricia.jones@example.com"},{"customer_id":"CST_0042","recency":9,"frequency":19,"monetary":1384.54,"R_score":4,"F_score":2,"M_score":2,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Barbara Lopez","email":"barbara.lopez@example.com"},{"customer_id":"CST_0015","recency":12,"frequency":17,"monetary":1364.4,"R_score":3,"F_score":2,"M_score":2,"RFM_Segment":"Need Attention","customer_name":"David Martinez","email":"david.martinez@example.com"},{"customer_id":"CST_0075","recency":8,"frequency":21,"monetary":1297.55,"R_score":4,"F_score":4,"M_score":2,"RFM_Segment":"Loyal Customers","customer_name":"Linda Davis","email":"linda.davis@example.com"},{"customer_id":"CST_0084","recency":11,"frequency":21,"monetary":1282.4,"R_score":3,"F_score":4,"M_score":2,"RFM_Segment":"Loyal Customers","customer_name":"Mary Martinez","email":"mary.martinez@example.com"},{"customer_id":"CST_0012","recency":7,"frequency":22,"monetary":1229.55,"R_score":4,"F_score":4,"M_score":2,"RFM_Segment":"Loyal Customers","customer_name":"Elizabeth Jones","email":"elizabeth.jones@example.com"},{"customer_id":"CST_0046","recency":60,"frequency":15,"monetary":1185.65,"R_score":1,"F_score":1,"M_score":2,"RFM_Segment":"Lost \/ Hibernating","customer_name":"William Rodriguez","email":"william.rodriguez@example.com"},{"customer_id":"CST_0013","recency":26,"frequency":20,"monetary":1176.7,"R_score":2,"F_score":3,"M_score":2,"RFM_Segment":"Need Attention","customer_name":"Barbara Davis","email":"barbara.davis@example.com"},{"customer_id":"CST_0025","recency":17,"frequency":21,"monetary":1166.04,"R_score":2,"F_score":4,"M_score":1,"RFM_Segment":"Need Attention","customer_name":"David Garcia","email":"david.garcia@example.com"},{"customer_id":"CST_0076","recency":8,"frequency":19,"monetary":1162.86,"R_score":4,"F_score":2,"M_score":1,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"James Williams","email":"james.williams@example.com"},{"customer_id":"CST_0073","recency":21,"frequency":13,"monetary":1155.1,"R_score":2,"F_score":1,"M_score":1,"RFM_Segment":"Lost \/ Hibernating","customer_name":"James Hernandez","email":"james.hernandez@example.com"},{"customer_id":"CST_0051","recency":6,"frequency":16,"monetary":1149.25,"R_score":4,"F_score":2,"M_score":1,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"William Williams","email":"william.williams@example.com"},{"customer_id":"CST_0059","recency":118,"frequency":12,"monetary":1115.0,"R_score":1,"F_score":1,"M_score":1,"RFM_Segment":"Lost \/ Hibernating","customer_name":"Barbara Hernandez","email":"barbara.hernandez@example.com"},{"customer_id":"CST_0018","recency":10,"frequency":15,"monetary":1097.35,"R_score":3,"F_score":1,"M_score":1,"RFM_Segment":"Need Attention","customer_name":"Mary Brown","email":"mary.brown@example.com"},{"customer_id":"CST_0029","recency":13,"frequency":17,"monetary":1092.72,"R_score":3,"F_score":2,"M_score":1,"RFM_Segment":"Need Attention","customer_name":"David Davis","email":"david.davis@example.com"},{"customer_id":"CST_0021","recency":35,"frequency":14,"monetary":1050.95,"R_score":1,"F_score":1,"M_score":1,"RFM_Segment":"Lost \/ Hibernating","customer_name":"David Jones","email":"david.jones@example.com"},{"customer_id":"CST_0038","recency":10,"frequency":13,"monetary":1038.25,"R_score":3,"F_score":1,"M_score":1,"RFM_Segment":"Need Attention","customer_name":"William Smith","email":"william.smith@example.com"},{"customer_id":"CST_0087","recency":1,"frequency":14,"monetary":931.3,"R_score":5,"F_score":1,"M_score":1,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Michael Hernandez","email":"michael.hernandez@example.com"},{"customer_id":"CST_0064","recency":2,"frequency":11,"monetary":915.26,"R_score":5,"F_score":1,"M_score":1,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Patricia Davis","email":"patricia.davis@example.com"},{"customer_id":"CST_0017","recency":10,"frequency":16,"monetary":812.25,"R_score":3,"F_score":2,"M_score":1,"RFM_Segment":"Need Attention","customer_name":"James Hernandez","email":"james.hernandez@example.com"},{"customer_id":"CST_0094","recency":38,"frequency":12,"monetary":810.5,"R_score":1,"F_score":1,"M_score":1,"RFM_Segment":"Lost \/ Hibernating","customer_name":"John Garcia","email":"john.garcia@example.com"},{"customer_id":"CST_0077","recency":54,"frequency":13,"monetary":791.5,"R_score":1,"F_score":1,"M_score":1,"RFM_Segment":"Lost \/ Hibernating","customer_name":"Michael Jones","email":"michael.jones@example.com"},{"customer_id":"CST_0011","recency":26,"frequency":18,"monetary":762.0,"R_score":2,"F_score":2,"M_score":1,"RFM_Segment":"Lost \/ Hibernating","customer_name":"Mary Garcia","email":"mary.garcia@example.com"},{"customer_id":"CST_0053","recency":5,"frequency":14,"monetary":733.75,"R_score":4,"F_score":1,"M_score":1,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Patricia Rodriguez","email":"patricia.rodriguez@example.com"},{"customer_id":"CST_0016","recency":43,"frequency":12,"monetary":713.95,"R_score":1,"F_score":1,"M_score":1,"RFM_Segment":"Lost \/ Hibernating","customer_name":"Valued Customer","email":"elizabeth.brown@example.com"},{"customer_id":"CST_0006","recency":14,"frequency":14,"monetary":700.35,"R_score":3,"F_score":1,"M_score":1,"RFM_Segment":"Need Attention","customer_name":"William Brown","email":"william.brown@example.com"},{"customer_id":"CST_0065","recency":3,"frequency":8,"monetary":492.1,"R_score":5,"F_score":1,"M_score":1,"RFM_Segment":"Recent Buyers \/ Promising","customer_name":"Patricia Johnson","email":"patricia.johnson@example.com"},{"customer_id":"CST_0054","recency":19,"frequency":9,"monetary":454.4,"R_score":2,"F_score":1,"M_score":1,"RFM_Segment":"Lost \/ Hibernating","customer_name":"Barbara Jones","email":"barbara.jones@example.com"}];
+        const rfmSegments = [{"segment":"Loyal Customers","customer_count":24},{"segment":"Need Attention","customer_count":19},{"segment":"Recent Buyers \/ Promising","customer_count":16},{"segment":"Lost \/ Hibernating","customer_count":15},{"segment":"Can't Lose Them","customer_count":14},{"segment":"Champions","customer_count":12}];
+        const cohortRetention = [{"cohort_month":"2024-01","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-02","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-03","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-04","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-05","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-06","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-07","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-08","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-09","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-10","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-11","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2024-12","0":0.0,"1":0.0,"2":0.0,"3":0.0,"4":0.0,"5":0.0,"6":0.0,"7":0.0,"8":0.0,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2025-01","0":100.0,"1":125.0,"2":150.0,"3":150.0,"4":150.0,"5":125.0,"6":75.0,"7":125.0,"8":100.0,"9":125.0,"10":150.0,"11":150.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2025-02","0":100.0,"1":50.0,"2":75.0,"3":75.0,"4":50.0,"5":75.0,"6":75.0,"7":100.0,"8":100.0,"9":75.0,"10":75.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2025-03","0":100.0,"1":120.0,"2":140.0,"3":140.0,"4":100.0,"5":160.0,"6":120.0,"7":120.0,"8":180.0,"9":120.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0},{"cohort_month":"2025-04","0":100.0,"1":133.33,"2":100.0,"3":100.0,"4":100.0,"5":33.33,"6":100.0,"7":133.33,"8":66.67,"9":0.0,"10":0.0,"11":0.0,"12":0.0,"13":0.0,"14":0.0,"15":0.0,"16":0.0,"17":0.0,"18":0.0,"19":0.0,"20":0.0,"21":0.0,"22":0.0,"23":0.0}];
+        const momGrowth = [{"order_month":"2025-01","revenue":14302.02,"orders":149,"mom_revenue_growth_pct":0.0,"mom_orders_growth_pct":0.0},{"order_month":"2025-02","revenue":15126.64,"orders":168,"mom_revenue_growth_pct":5.77,"mom_orders_growth_pct":12.75},{"order_month":"2025-03","revenue":14681.91,"orders":162,"mom_revenue_growth_pct":-2.94,"mom_orders_growth_pct":-3.57},{"order_month":"2025-04","revenue":17079.7,"orders":160,"mom_revenue_growth_pct":16.33,"mom_orders_growth_pct":-1.23},{"order_month":"2025-05","revenue":13353.83,"orders":176,"mom_revenue_growth_pct":-21.81,"mom_orders_growth_pct":10.0},{"order_month":"2025-06","revenue":21944.37,"orders":163,"mom_revenue_growth_pct":64.33,"mom_orders_growth_pct":-7.39},{"order_month":"2025-07","revenue":14924.77,"orders":155,"mom_revenue_growth_pct":-31.99,"mom_orders_growth_pct":-4.91},{"order_month":"2025-08","revenue":15807.32,"orders":147,"mom_revenue_growth_pct":5.91,"mom_orders_growth_pct":-5.16},{"order_month":"2025-09","revenue":15028.01,"orders":130,"mom_revenue_growth_pct":-4.93,"mom_orders_growth_pct":-11.56},{"order_month":"2025-10","revenue":13403.07,"orders":163,"mom_revenue_growth_pct":-10.81,"mom_orders_growth_pct":25.38},{"order_month":"2025-11","revenue":16548.34,"orders":176,"mom_revenue_growth_pct":23.47,"mom_orders_growth_pct":7.98},{"order_month":"2025-12","revenue":19068.85,"orders":156,"mom_revenue_growth_pct":15.23,"mom_orders_growth_pct":-11.36}];
+        const dqReport = {"summary": {"total_anomalies_detected": 253, "data_quality_score": 87.83, "status": "Good"}, "issues_logged": {"stores": {"original_rows": 5, "whitespace_trimmed": 1, "city_casing_corrected": 1, "cleaned_rows": 5}, "products": {"original_rows": 20, "category_casing_corrected": 1, "missing_prices_imputed": 1, "cleaned_rows": 20}, "customers": {"original_rows": 100, "empty_names_fixed": 1, "invalid_emails_corrected": 1, "cleaned_rows": 100}, "transactions": {"original_rows": 2030, "duplicate_rows_removed": 30, "invalid_dates_dropped": 37, "missing_prices_imputed": 102, "null_discounts_filled": 1, "invalid_discounts_reset": 18, "null_payments_filled": 1, "invalid_quantities_dropped": 55, "referential_integrity_violations_dropped": 3, "cleaned_rows": 1905}}};
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            const tabs = ['overview', 'sql-analysis', 'data-quality', 'customer-rfm'];
+            tabs.forEach(t => {
+                document.getElementById(`content-${t}`).classList.add('hidden');
+                
+                // Style inactive tabs
+                const btn = document.getElementById(`tab-${t}`);
+                btn.className = "px-5 py-2.5 text-sm font-medium rounded-lg text-slate-400 hover:text-slate-200 transition-all";
+            });
+            
+            // Show active tab content
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            
+            // Style active tab button
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.className = "px-5 py-2.5 text-sm font-medium rounded-lg bg-indigo-600 text-white shadow-md transition-all";
+        }
+
+        // Initialize Charts on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderOverviewCharts();
+            renderCohortHeatmap();
+            populateTables();
+            populateDataQualityLog();
+        });
+
+        function renderOverviewCharts() {
+            // 1. Monthly Revenue Chart (Line Chart with Gradient)
+            const ctxMonthly = document.getElementById('monthlySalesChart').getContext('2d');
+            const monthlyLabels = monthlySales.map(item => item.month);
+            const monthlyRevenue = monthlySales.map(item => item.monthly_revenue);
+            const monthlyOrders = monthlySales.map(item => item.transactions_count);
+
+            const gradientRevenue = ctxMonthly.createLinearGradient(0, 0, 0, 300);
+            gradientRevenue.addColorStop(0, 'rgba(99, 102, 241, 0.4)');
+            gradientRevenue.addColorStop(1, 'rgba(99, 102, 241, 0.0)');
+
+            new Chart(ctxMonthly, {
+                type: 'line',
+                data: {
+                    labels: monthlyLabels,
+                    datasets: [{
+                        label: 'Net Revenue ($)',
+                        data: monthlyRevenue,
+                        borderColor: '#6366F1',
+                        borderWidth: 3,
+                        backgroundColor: gradientRevenue,
+                        fill: true,
+                        tension: 0.35,
+                        yAxisID: 'y'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.04)' },
+                            ticks: { color: '#94A3B8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94A3B8' }
+                        }
+                    }
+                }
+            });
+
+            // 2. Product Category Distribution Chart (Donut)
+            // Aggegrate top products into Categories
+            const categories = {};
+            topProducts.forEach(p => {
+                categories[p.category] = (categories[p.category] || 0) + p.total_revenue;
+            });
+            const catLabels = Object.keys(categories);
+            const catValues = Object.values(categories);
+            const catColors = ['#6366F1', '#EC4899', '#3B82F6', '#10B981', '#F59E0B'];
+
+            const ctxCat = document.getElementById('categorySalesChart').getContext('2d');
+            new Chart(ctxCat, {
+                type: 'doughnut',
+                data: {
+                    labels: catLabels,
+                    datasets: [{
+                        data: catValues,
+                        backgroundColor: catColors.slice(0, catLabels.length),
+                        borderWidth: 2,
+                        borderColor: '#111827'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#E2E8F0', padding: 15, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // 3. Store Performance Chart (Horizontal Bar Chart)
+            const ctxStore = document.getElementById('storePerformanceChart').getContext('2d');
+            const storeLabels = regionPerformance.map(item => item.store_name);
+            const storeRevenues = regionPerformance.map(item => item.store_revenue);
+
+            new Chart(ctxStore, {
+                type: 'bar',
+                data: {
+                    labels: storeLabels,
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: storeRevenues,
+                        backgroundColor: '#3B82F6',
+                        borderRadius: 6,
+                        borderWidth: 0,
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.04)' },
+                            ticks: { color: '#94A3B8' }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#94A3B8' }
+                        }
+                    }
+                }
+            });
+
+            // 4. RFM Segmentation Chart (Polar Area or Bar)
+            const ctxRfm = document.getElementById('rfmSegmentsChart').getContext('2d');
+            const rfmLabels = rfmSegments.map(item => item.segment);
+            const rfmValues = rfmSegments.map(item => item.customer_count);
+            const rfmColors = ['#10B981', '#3B82F6', '#8B5CF6', '#F59E0B', '#EF4444', '#64748B'];
+
+            new Chart(ctxRfm, {
+                type: 'pie',
+                data: {
+                    labels: rfmLabels,
+                    datasets: [{
+                        data: rfmValues,
+                        backgroundColor: rfmColors.slice(0, rfmLabels.length),
+                        borderWidth: 2,
+                        borderColor: '#111827'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#E2E8F0', padding: 15, font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render Cohort Heatmap Grid
+        function renderCohortHeatmap() {
+            const container = document.getElementById('cohort-table-container');
+            
+            // Build the table header dynamically
+            let maxPeriods = 0;
+            cohortRetention.forEach(row => {
+                Object.keys(row).forEach(k => {
+                    if (!isNaN(k)) {
+                        maxPeriods = Math.max(maxPeriods, parseInt(k));
+                    }
+                });
+            });
+
+            let tableHTML = `<table class="w-full text-xs text-left border-collapse">
+                <thead>
+                    <tr class="bg-[#141E33] border-b border-[#212E4A] text-slate-400">
+                        <th class="px-3 py-2 font-bold uppercase">Cohort Month</th>
+                        <th class="px-3 py-2 font-bold uppercase text-center border-l border-white/5">Cohort Size</th>`;
+            
+            for (let i = 0; i <= maxPeriods; i++) {
+                tableHTML += `<th class="px-3 py-2 font-bold text-center border-l border-white/5">Month ${i}</th>`;
+            }
+            tableHTML += `</tr></thead><tbody class="divide-y divide-white/5">`;
+
+            cohortRetention.forEach(row => {
+                // Find cohort size (period 0)
+                const cSize = Math.round(row["0"] * 1.5) || 10; // estimate scale or pull directly
+                // Cohorts in the list
+                tableHTML += `<tr>
+                    <td class="px-3 py-2.5 font-semibold text-white bg-slate-900/40">${row.cohort_month}</td>
+                    <td class="px-3 py-2.5 text-center text-slate-300 font-mono bg-slate-900/20 border-l border-white/5">${row["0"] > 0 ? "Active" : 0}</td>`;
+                
+                for (let i = 0; i <= maxPeriods; i++) {
+                    const val = row[i.toString()];
+                    if (val === undefined) {
+                        tableHTML += `<td class="px-3 py-2.5 text-center bg-slate-950/20 text-slate-600 border-l border-white/5 font-mono">-</td>`;
+                    } else {
+                        const floatVal = parseFloat(val);
+                        // Determine heatmap color based on retention % (0 to 100)
+                        let bgStyle = "";
+                        let textStyle = "text-white";
+                        if (i === 0) {
+                            bgStyle = "background-color: rgba(99, 102, 241, 0.9)";
+                        } else if (floatVal > 50) {
+                            bgStyle = `background-color: rgba(99, 102, 241, 0.75)`;
+                        } else if (floatVal > 25) {
+                            bgStyle = `background-color: rgba(99, 102, 241, 0.5)`;
+                        } else if (floatVal > 10) {
+                            bgStyle = `background-color: rgba(99, 102, 241, 0.3)`;
+                        } else if (floatVal > 0) {
+                            bgStyle = `background-color: rgba(99, 102, 241, 0.15)`;
+                            textStyle = "text-slate-300";
+                        } else {
+                            bgStyle = "background-color: rgba(255, 255, 255, 0.02)";
+                            textStyle = "text-slate-500";
+                        }
+                        tableHTML += `<td class="px-3 py-2.5 text-center border-l border-white/5 font-mono ${textStyle}" style="${bgStyle}">${floatVal.toFixed(1)}%</td>`;
+                    }
+                }
+                tableHTML += `</tr>`;
+            });
+
+            tableHTML += `</tbody></table>`;
+            container.innerHTML = tableHTML;
+        }
+
+        function populateTables() {
+            // Populate SQL Products
+            const prodBody = document.getElementById('sql-products-tbody');
+            prodBody.innerHTML = topProducts.map(p => `
+                <tr class="hover:bg-slate-900/30 transition-colors">
+                    <td class="px-4 py-3 text-white font-medium">${p.product_name}</td>
+                    <td class="px-4 py-3 text-slate-400">${p.category}</td>
+                    <td class="px-4 py-3 text-right font-mono text-slate-300">${p.units_sold.toLocaleString()}</td>
+                    <td class="px-4 py-3 text-right font-mono font-semibold text-emerald-400">$${p.total_revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                </tr>
+            `).join('');
+
+            // Populate SQL Payments
+            const payBody = document.getElementById('sql-payments-tbody');
+            payBody.innerHTML = paymentMethods.map(p => `
+                <tr class="hover:bg-slate-900/30 transition-colors">
+                    <td class="px-4 py-3 text-white font-medium">${p.payment_method}</td>
+                    <td class="px-4 py-3 text-right font-mono text-slate-300">${p.transactions_count.toLocaleString()}</td>
+                    <td class="px-4 py-3 text-right font-mono text-emerald-400">$${p.revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    <td class="px-4 py-3 text-right font-mono text-slate-300">$${p.avg_order_value.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                </tr>
+            `).join('');
+
+            // Populate Pandas MoM Growth
+            const growthBody = document.getElementById('pandas-growth-tbody');
+            growthBody.innerHTML = momGrowth.map(m => {
+                const revGrowthColor = m.mom_revenue_growth_pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+                const revGrowthSign = m.mom_revenue_growth_pct >= 0 ? '+' : '';
+                const ordGrowthColor = m.mom_orders_growth_pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+                const ordGrowthSign = m.mom_orders_growth_pct >= 0 ? '+' : '';
+
+                return `
+                    <tr class="hover:bg-slate-900/30 transition-colors">
+                        <td class="px-4 py-3 text-white font-semibold">${m.order_month}</td>
+                        <td class="px-4 py-3 text-right font-mono">$${m.revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="px-4 py-3 text-right font-mono font-semibold ${revGrowthColor}">${revGrowthSign}${m.mom_revenue_growth_pct.toFixed(2)}%</td>
+                        <td class="px-4 py-3 text-right font-mono text-slate-300">${m.orders.toLocaleString()}</td>
+                        <td class="px-4 py-3 text-right font-mono font-semibold ${ordGrowthColor}">${ordGrowthSign}${m.mom_orders_growth_pct.toFixed(2)}%</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Populate Customer RFM Explorer
+            const rfmBody = document.getElementById('rfm-tbody');
+            rfmBody.innerHTML = rfmTable.map(cust => {
+                // Match badge styles to segments
+                let badgeColor = "bg-slate-500/10 text-slate-400 border-slate-500/20";
+                if (cust.RFM_Segment === 'Champions') badgeColor = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                if (cust.RFM_Segment === 'Loyal Customers') badgeColor = "bg-blue-500/10 text-blue-400 border-blue-500/20";
+                if (cust.RFM_Segment === 'Recent Buyers / Promising') badgeColor = "bg-purple-500/10 text-purple-400 border-purple-500/20";
+                if (cust.RFM_Segment === "Can't Lose Them") badgeColor = "bg-orange-500/10 text-orange-400 border-orange-500/20";
+                if (cust.RFM_Segment === 'Lost / Hibernating') badgeColor = "bg-rose-500/10 text-rose-400 border-rose-500/20";
+
+                return `
+                    <tr class="hover:bg-slate-900/30 transition-colors">
+                        <td class="px-4 py-3 font-mono text-slate-400 text-xs">${cust.customer_id}</td>
+                        <td class="px-4 py-3 text-white font-medium">${cust.customer_name}</td>
+                        <td class="px-4 py-3 text-slate-400 text-xs">${cust.email}</td>
+                        <td class="px-4 py-3 text-right font-mono text-slate-300">${cust.recency}</td>
+                        <td class="px-4 py-3 text-right font-mono text-slate-300">${cust.frequency}</td>
+                        <td class="px-4 py-3 text-right font-mono font-semibold text-emerald-400">$${cust.monetary.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td class="px-4 py-3 text-center font-mono text-indigo-400">${cust.R_score}-${cust.F_score}-${cust.M_score}</td>
+                        <td class="px-4 py-3 text-center">
+                            <span class="px-2 py-0.5 text-xs border rounded-full font-semibold inline-block ${badgeColor}">${cust.RFM_Segment}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function populateDataQualityLog() {
+            const container = document.getElementById('dq-breakdown-container');
+            const items = dqReport.issues_logged;
+            let logHTML = "";
+
+            Object.keys(items).forEach(tableKey => {
+                const issues = items[tableKey];
+                const keysList = Object.keys(issues);
+                
+                logHTML += `<div class="p-5 bg-slate-900/40 rounded-xl border border-white/5">
+                    <h5 class="text-white font-semibold text-sm capitalize mb-3 flex items-center">
+                        <span class="inline-block w-2 h-2 bg-indigo-500 rounded-full mr-2"></span>
+                        Table: ${tableKey}
+                    </h5>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">`;
+
+                keysList.forEach(k => {
+                    logHTML += `<div class="bg-slate-950/40 p-3 rounded-lg border border-white/5 text-center">
+                        <span class="text-[10px] text-slate-400 uppercase tracking-wider block mb-1">${k.replace(/_/g, ' ')}</span>
+                        <span class="text-lg font-mono font-semibold text-white">${issues[k].toLocaleString()}</span>
+                    </div>`;
+                });
+
+                logHTML += `</div></div>`;
+            });
+            container.innerHTML = logHTML;
+        }
+
+        // Search Filter for RFM Table
+        function searchRfmTable() {
+            const input = document.getElementById("rfm-search");
+            const filter = input.value.toUpperCase();
+            const tbody = document.getElementById("rfm-tbody");
+            const tr = tbody.getElementsByTagName("tr");
+
+            for (let i = 0; i < tr.length; i++) {
+                const tdName = tr[i].getElementsByTagName("td")[1];
+                const tdEmail = tr[i].getElementsByTagName("td")[2];
+                const tdSegment = tr[i].getElementsByTagName("td")[7];
+                
+                if (tdName || tdEmail || tdSegment) {
+                    const txtName = tdName.textContent || tdName.innerText;
+                    const txtEmail = tdEmail.textContent || tdEmail.innerText;
+                    const txtSegment = tdSegment.textContent || tdSegment.innerText;
+                    
+                    if (txtName.toUpperCase().indexOf(filter) > -1 || 
+                        txtEmail.toUpperCase().indexOf(filter) > -1 ||
+                        txtSegment.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

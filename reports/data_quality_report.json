@@ -1,0 +1,39 @@
+{
+    "summary": {
+        "total_anomalies_detected": 253,
+        "data_quality_score": 87.83,
+        "status": "Good"
+    },
+    "issues_logged": {
+        "stores": {
+            "original_rows": 5,
+            "whitespace_trimmed": 1,
+            "city_casing_corrected": 1,
+            "cleaned_rows": 5
+        },
+        "products": {
+            "original_rows": 20,
+            "category_casing_corrected": 1,
+            "missing_prices_imputed": 1,
+            "cleaned_rows": 20
+        },
+        "customers": {
+            "original_rows": 100,
+            "empty_names_fixed": 1,
+            "invalid_emails_corrected": 1,
+            "cleaned_rows": 100
+        },
+        "transactions": {
+            "original_rows": 2030,
+            "duplicate_rows_removed": 30,
+            "invalid_dates_dropped": 37,
+            "missing_prices_imputed": 102,
+            "null_discounts_filled": 1,
+            "invalid_discounts_reset": 18,
+            "null_payments_filled": 1,
+            "invalid_quantities_dropped": 55,
+            "referential_integrity_violations_dropped": 3,
+            "cleaned_rows": 1905
+        }
+    }
+}
